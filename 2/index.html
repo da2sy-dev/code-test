@@ -3,102 +3,184 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
   <title>건강검진 도우미</title>
   <style>
+    :root { color-scheme: light; --ink: #153a34; --muted: #4e6661; --line: #cfddd7; --green: #16604f; }
     * { box-sizing: border-box; }
-    body { margin: 0; background: #f3f6f3; color: #18352d; font: 16px/1.6 "Malgun Gothic", system-ui, sans-serif; }
-    main { max-width: 800px; margin: 48px auto; padding: 0 20px; }
-    h1 { margin: 0; font-size: clamp(28px, 5vw, 40px); letter-spacing: -.05em; }
-    h2, label { margin: 0; font-size: 19px; font-weight: 700; }
-    p { margin: 6px 0 16px; }
-    section, form { background: white; border: 1px solid #cddbd2; border-radius: 14px; padding: 24px; margin: 16px 0; }
-    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; margin: 16px 0 0; }
-    dt { font-size: 14px; color: #415c50; }
-    dd { margin: 0; font-size: 19px; font-weight: 650; }
+    body { margin: 0; background: #f4f7f4; color: var(--ink); font: 16px/1.65 "Malgun Gothic", system-ui, sans-serif; }
+    main { max-width: 900px; margin: 34px auto 40px; padding: 0 24px; }
+    h1, h2, p, dl, dd { margin: 0; }
+    h1 { font-size: clamp(29px, 5vw, 39px); line-height: 1.25; letter-spacing: -.055em; }
+    header > p { margin-top: 6px; color: var(--muted); }
+    h2, label { font-size: 20px; font-weight: 700; letter-spacing: -.035em; }
+    section, form { border: 1px solid var(--line); border-radius: 16px; padding: 20px 24px; margin-top: 16px; background: #fff; }
+    .record { background: #164f46; color: #fff; border-color: #164f46; }
+    .record-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 12px; }
+    #record-info { color: #d7eae4; font-size: 15px; }
+    dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 15px; border-top: 1px solid #5e837a; }
+    dl > div { padding: 12px 8px 0 0; }
+    dt { color: #d7eae4; font-size: 14px; }
+    dd { font-size: clamp(22px, 4vw, 29px); line-height: 1.35; font-weight: 650; }
+    dd small { font-size: 14px; font-weight: 400; white-space: nowrap; }
     textarea, button { font: inherit; }
-    textarea { width: 100%; display: block; padding: 12px; margin: 12px 0; border: 1px solid #849c8c; border-radius: 6px; resize: vertical; }
-    button { cursor: pointer; border: 1px solid #8ba898; border-radius: 7px; padding: 6px 12px; background: #f3f8f5; color: #153f30; }
-    button[type=submit] { background: #195740; color: white; padding: 8px 22px; }
-    button:disabled { opacity: .6; cursor: wait; }
-    .examples { display: flex; gap: 8px; flex-wrap: wrap; }
-    #answer { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0; }
-    [hidden] { display: none; }
+    textarea { display: block; width: 100%; margin-top: 12px; padding: 10px 14px; min-height: 70px; resize: vertical; border: 1px solid #849e94; border-radius: 8px; color: var(--ink); }
+    button { cursor: pointer; min-height: 40px; padding: 6px 13px; background: #fff; color: var(--green); border: 1px solid #8eab9e; border-radius: 8px; }
+    button:focus-visible, textarea:focus-visible { outline: 3px solid #216eab; outline-offset: 3px; }
+    button:disabled { opacity: .65; cursor: wait; }
+    .ask-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+    .examples { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .examples span { color: var(--muted); font-size: 14px; }
+    .example { border-radius: 20px; padding: 5px 12px; background: #f4f8f4; }
+    #send { font-weight: 700; color: white; background: var(--green); border-color: var(--green); padding: 6px 19px; }
+    .answer { border-left: 5px solid var(--green); }
+    #asked { margin-top: 4px; color: var(--muted); font-size: 15px; }
+    #answer { margin-top: 9px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: keep-all; font-size: 17px; line-height: 1.75; }
+    .retry { margin-top: 12px; }
+    [hidden] { display: none !important; }
+    @media (max-width: 640px) {
+      main { margin-top: 22px; padding: 0 14px; }
+      section, form { padding: 16px; }
+      .ask-actions { align-items: stretch; }
+      #send { width: 100%; }
+      dd small { display: block; }
+    }
   </style>
 </head>
 <body>
   <main>
-    <h1>건강검진 도우미</h1>
-    <p>모의 검진 기록을 바탕으로 검사 수치와 판정 기준을 설명합니다.</p>
-    <section aria-labelledby="record-title">
-      <h2 id="record-title">최근 검진</h2>
-      <p id="record-info">검진 기록을 불러오는 중입니다.</p>
-      <dl id="values"></dl>
+    <header>
+      <h1>건강검진 도우미</h1>
+      <p>모의 검진 기록을 바탕으로 검사 결과와 그 의미를 쉽게 설명해 드려요.</p>
+    </header>
+    <section class="record" aria-labelledby="record-title">
+      <div class="record-head">
+        <h2 id="record-title">최근 건강검진</h2>
+        <p id="record-info">검진 기록을 불러오는 중이에요.</p>
+      </div>
+      <dl id="values" hidden></dl>
+      <button class="retry" id="reload-record" type="button" hidden>기록 다시 불러오기</button>
     </section>
     <form id="form">
-      <label for="question">검진 결과에 대해 무엇이 궁금하세요?</label>
-      <textarea id="question" rows="3" maxlength="1000" required placeholder="최근 건강검진 결과는 어때요?"></textarea>
-      <div class="examples">
+      <label for="question">검진 결과에서 무엇이 궁금하세요?</label>
+      <textarea id="question" rows="2" maxlength="1000" required placeholder="예: 제 혈압은 어떤가요?"></textarea>
+      <div class="ask-actions">
+        <div class="examples" role="group" aria-label="누르면 바로 묻는 예시 질문">
+          <span>바로 묻기</span>
+          <button type="button" class="example" data-question="최근 건강검진 결과는 어때요?">전체 결과</button>
+          <button type="button" class="example" data-question="콜레스테롤 수치가 어때요?">콜레스테롤</button>
+          <button type="button" class="example" data-question="제 혈압은 어떤가요?">혈압</button>
+        </div>
         <button type="submit" id="send">질문하기</button>
-        <button type="button" class="example">최근 건강검진 결과는 어때요?</button>
-        <button type="button" class="example">콜레스테롤 수치가 어때요?</button>
       </div>
     </form>
-    <section id="reply" hidden>
-      <h2>답변</h2>
+    <section class="answer" id="reply" aria-labelledby="reply-title" hidden>
+      <h2 id="reply-title">검진 도우미의 답변</h2>
+      <p id="asked"></p>
       <p id="answer" role="status" aria-live="polite"></p>
+      <button class="retry" id="retry" type="button" hidden>같은 질문 다시 보내기</button>
     </section>
   </main>
   <script>
     const patientId = "P001";
+    const form = document.querySelector("#form");
     const question = document.querySelector("#question");
     const send = document.querySelector("#send");
+    const examples = [...document.querySelectorAll(".example")];
+    const answer = document.querySelector("#answer");
+    const retry = document.querySelector("#retry");
+    const reloadRecord = document.querySelector("#reload-record");
+    let lastQuestion = "";
+
     async function showRecord() {
       const info = document.querySelector("#record-info");
+      const values = document.querySelector("#values");
+      reloadRecord.hidden = true;
+      values.hidden = true;
+      values.replaceChildren();
+      info.textContent = "검진 기록을 불러오는 중이에요.";
       try {
         const res = await fetch("/api/health/" + patientId);
         if (!res.ok) throw new Error();
         const {data} = await res.json();
         const latest = [...data.overviewList].sort((a,b) => b.checkupDate.localeCompare(a.checkupDate))[0];
-        const units = data.referenceList.find(row => row.refType === "단위");
-        info.textContent = data.patientName + " · " + latest.checkupDate;
+        if (!latest) {
+          info.textContent = "아직 등록된 검진 기록이 없어요.";
+          return;
+        }
+        const units = data.referenceList.find(row => row.refType === "단위") || {};
+        const visit = data.resultList.find(row => row.checkupDate === latest.checkupDate);
+        const date = new Intl.DateTimeFormat("ko-KR", {dateStyle: "long", timeZone: "UTC"}).format(new Date(latest.checkupDate));
+        info.textContent = [data.patientName + "님", date, visit?.organizationName].filter(Boolean).join(" · ");
         for (const [key, name] of [["bloodPressure", "혈압"], ["fastingBloodGlucose", "공복혈당"], ["totalCholesterol", "총콜레스테롤"]]) {
           const group = document.createElement("div");
           const label = document.createElement("dt");
           const value = document.createElement("dd");
           label.textContent = name;
-          value.textContent = latest[key] + " " + units[key];
+          value.textContent = latest[key] || "기록 없음";
+          if (latest[key] && units[key]) {
+            const unit = document.createElement("small");
+            unit.textContent = units[key];
+            value.append(" ", unit);
+          }
           group.append(label, value);
-          document.querySelector("#values").append(group);
+          values.append(group);
         }
+        values.hidden = false;
       } catch {
-        info.textContent = "검진 기록을 불러오지 못했습니다.";
+        info.textContent = "검진 기록을 가져오지 못했어요. 잠시 후 다시 시도해 주세요.";
+        reloadRecord.hidden = false;
       }
     }
-    document.querySelectorAll(".example").forEach(button => {
-      button.onclick = () => { question.value = button.textContent; question.focus(); };
-    });
-    document.querySelector("#form").onsubmit = async event => {
-      event.preventDefault();
-      const text = question.value.trim();
-      if (!text || send.disabled) { question.focus(); return; }
+
+    async function ask(text) {
+      if (!text || send.disabled) return;
+      lastQuestion = text;
       send.disabled = true;
+      examples.forEach(button => { button.disabled = true; });
+      retry.hidden = true;
       document.querySelector("#reply").hidden = false;
-      const answer = document.querySelector("#answer");
-      answer.textContent = "모델이 검진 기록을 읽고 있습니다.";
+      document.querySelector("#asked").textContent = "내 질문 · " + text;
+      answer.textContent = "검진 수치와 기준을 확인하고 있어요…";
       try {
         const res = await fetch("/api/ask", {
           method: "POST", headers: {"Content-Type": "application/json"},
           body: JSON.stringify({patientId, question: text})
         });
+        if (!res.ok) {
+          if (res.status === 404) throw new Error("검진 기록을 찾지 못했어요. 위에서 기록을 다시 확인해 주세요.");
+          if (res.status === 422) throw new Error("질문을 1~1,000자로 입력해 주세요.");
+          throw new Error("지금은 답변을 가져오기 어려워요. 잠시 뒤 같은 질문을 다시 보내 주세요.");
+        }
         const data = await res.json();
-        if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "질문을 처리하지 못했습니다.");
         answer.textContent = data.answer;
       } catch (err) {
-        answer.textContent = err.message || "서버 연결을 확인해 주세요.";
+        answer.textContent = err instanceof TypeError ? "앱에 연결할 수 없어요. 연결을 확인한 뒤 다시 시도해 주세요." : err.message;
+        retry.hidden = false;
       } finally {
         send.disabled = false;
+        examples.forEach(button => { button.disabled = false; });
+      }
+    }
+    form.onsubmit = event => {
+      event.preventDefault();
+      const text = question.value.trim();
+      if (text) ask(text);
+      else {
+        question.setCustomValidity("질문을 한 글자 이상 입력해 주세요.");
+        question.reportValidity();
       }
     };
+    question.oninput = () => question.setCustomValidity("");
+    examples.forEach(button => {
+      button.onclick = () => {
+        question.setCustomValidity("");
+        question.value = button.dataset.question;
+        ask(question.value);
+      };
+    });
+    retry.onclick = () => ask(lastQuestion);
+    reloadRecord.onclick = showRecord;
     showRecord();
   </script>
 </body>
