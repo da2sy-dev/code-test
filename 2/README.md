@@ -31,6 +31,22 @@
 Codex로 Mock API와 LangGraph 연동을 구현하고 답변을 점검했습니다. 개발 중 “502 뜨는 원인 잡아서 Qwen으로 5개 질문 다 답변 나오게 수정하고 다시 테스트해줘.”라고 요청했습니다. Qwen에는 “측정하지 않은 값, 기록에 없는 과거 추이, 성별이나 병력을 추정하지 마세요.”라는 지침을 적용했습니다. [구현 계획과 프롬프트 전문](AI_USAGE.md)
 
 
+## 실행 방법
+
+Windows PowerShell에서 Python 3.11 이상과 LM Studio를 준비한 뒤 `2` 폴더에서 실행합니다. 모델이 이미 등록돼 있으면 첫 줄은 건너뜁니다.
+
+```powershell
+lms get qwen/qwen3.5-9b@Q4_K_M --gguf
+lms load qwen3.5-9b --context-length 8192 --identifier qwen/qwen3.5-9b
+lms server start --port 1234 --bind 127.0.0.1
+
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8000
+```
+
+브라우저에서 예시 질문을 누르거나 직접 입력합니다. 다섯 질문을 다시 테스트하려면 같은 폴더의 새 터미널에서 `.\.venv\Scripts\python.exe compare_models.py qwen/qwen3.5-9b`를 실행합니다. [도우미 열기](http://127.0.0.1:8000/) · [검진 원본 보기](http://127.0.0.1:8000/api/health/P001)
+
 ## 실제 실행 화면
 
 
